@@ -163,8 +163,22 @@ that safe file generation is unavailable. If Python or local file delivery is
 unavailable, disclose the limitation and provide a conversation brief instead;
 do not upload it elsewhere as a fallback.
 
-Return the path as a file link/attachment when the environment supports local
-files, a short synopsis, and the count of unresolved questions. Explain that
-the file can be opened in a browser (for example `open '<path>'` on macOS or
-`xdg-open '<path>'` on Linux), stays local, and may be removed by temporary-file
-cleanup. Do not start a web server or automatically open external source links.
+Put a clickable link to the brief on the **first line of the reply**, before the
+synopsis, so the reader can open it without copying a path:
+
+```markdown
+📄 [brief.html を開く](file:///private/var/folders/…/brief-pr-xxxx/brief.html)
+```
+
+Build the URL as `file://` + the absolute path the renderer printed, unchanged
+(it already starts with `/`); percent-encode only spaces or non-ASCII
+characters if any appear. Also show the raw path once in inline code with
+`open '<path>'` (macOS) or `xdg-open '<path>'` (Linux) as a fallback for
+terminals that do not make links clickable. When the caller asks for a fixed
+final line (for example `BRIEF_PATH=…`), keep that line too — the link on the
+first line is in addition to it, not a replacement.
+
+After the link, give a short synopsis and the count of unresolved questions.
+Mention that the file stays local and may be removed by temporary-file cleanup.
+Do not start a web server or automatically open the file or external source
+links.
