@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `make vscodeExtensions` — sync VSCode extensions via `configs/.vscode/vscodeSync.sh`
 - `make list` — show which dotfiles will be symlinked
 - `make help` — print all make targets
-- Windows setup: run `./install.ps1` (counterpart of `install.sh`) — it calls `bootstrap.ps1` to point the PowerShell `$PROFILE` at `windows/*.ps1` in the clone, the `setup-*.ps1` link scripts, and `setup-defaults.ps1` for one-time machine settings. Symlinks need Developer Mode or an elevated shell. Linking helpers live in `powershell/DotfilesSetup.ps1`, deliberately outside `windows/` since that is sourced into every shell
+- Windows setup: run `./install.ps1` (counterpart of `install.sh`) — it calls `bootstrap.ps1` to point the PowerShell `$PROFILE` at `windows/*.ps1` in the clone, then the link scripts in `powershell/setup/` (`setup-*.ps1`), and `powershell/setup/setup-defaults.ps1` for one-time machine settings. Symlinks need Developer Mode or an elevated shell. Linking helpers live in `powershell/setup/DotfilesSetup.ps1`, deliberately outside `windows/` since that is sourced into every shell
 
 ## CI
 
@@ -31,7 +31,7 @@ This is a cross-platform dotfiles repo (macOS, Linux/WSL, Windows). The core mec
 - `configs/.vscode/` — VSCode settings, keybindings, and extension sync script
 - `.claude/skills/<name>/SKILL.md` — Claude Code skills. This is the project-skills location, so they load for anyone working in this repository and for cloud sessions, which never read `~/.claude`; `make claude` links them into `~/.claude/skills/` so they apply elsewhere too. `.gitignore` ignores the rest of `.claude/` — the re-include needs `/.claude/*` plus `!/.claude/skills/`, since git will not descend into an excluded directory. The frontmatter `name` must equal the directory name, and `description` is the trigger text Claude Code matches on; `test/makefile.bats` enforces both, and `test/docs.bats` requires a row in the table in `docs/claude-code.md`
 - `.scripts/` — custom CLI tools added to PATH (`duck`, `google`, `pmux`, `git-worktree-pull`)
-- `powershell/` — komorebi start/stop scripts, and `DotfilesSetup.ps1` (the symlink helper the `setup-*.ps1` scripts share). Kept out of `windows/`, which `bootstrap.ps1` sources into every shell
+- `powershell/` — komorebi start/stop scripts, and `powershell/setup/`: the `setup-*.ps1` steps `install.ps1` runs, with `DotfilesSetup.ps1`, the symlink helper they share. The helper also sets `$DotfilesRoot`, which those scripts use instead of `$PSScriptRoot` to reach the rest of the repository. Kept out of `windows/`, which `bootstrap.ps1` sources into every shell
 - `windows/*.ps1` — PowerShell profile parts, sourced in filename order by the `$PROFILE` loader `bootstrap.ps1` writes. `keybindings.ps1` mirrors the zsh keybinds via PSReadLine; `functions.ps1` holds what they call
 - `ahk/` — AutoHotKey scripts (remap keys, language switching, shortcuts)
 - `keymaps/` — custom keyboard layout mappings
@@ -61,6 +61,7 @@ Tests are in `test/`, as bats-core suites (`brew install bats-core`, then `bats 
 - `ssh-agent.bats` — one agent per machine rather than one per shell
 - `docs.bats` — the docs still match the repository, and every suite here is documented and run
 - `ci.bats` — the workflow triggers, so a PR commit does not run every job twice
+- `windows-setup.bats` — the scripts `install.ps1` runs exist, and the ones in `powershell/setup/` find the repository root
 
 Sourcing `.zshrc` in a test starts background processes that can hold the runner's pipes open — stub them, or the job hangs long after the tests pass.
 

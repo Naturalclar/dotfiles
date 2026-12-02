@@ -181,7 +181,7 @@ brew_formula_for() {
 
 @test "repository paths named in the docs exist" {
   # Catches the rename half of doc rot: `.zshrc` splitting into `.zsh/`,
-  # `windows/keyboard.ps1` moving to `setup-defaults.ps1`, and so on. Only
+  # `windows/keyboard.ps1` moving to `powershell/setup/setup-defaults.ps1`, and so on. Only
   # backticked tokens that look like paths into this repository are checked --
   # not $HOME paths, globs or shell snippets.
   local missing=""

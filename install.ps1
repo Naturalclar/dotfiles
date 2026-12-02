@@ -9,7 +9,8 @@
 # (Settings > Privacy & security > For developers). Without one, the link steps
 # warn and carry on rather than stopping the run.
 #
-# setup-ahk.ps1 is not called from here -- see the note in that file.
+# The steps live in powershell/setup/. setup-ahk.ps1 there is not called from
+# here -- see the note in that file.
 
 $ErrorActionPreference = 'Stop'
 
@@ -26,10 +27,10 @@ Invoke-Step 'bootstrap.ps1'
 
 foreach ($script in 'setup-nvim.ps1', 'setup-wezterm.ps1', 'setup-komorebi.ps1',
                     'setup-whkdrc.ps1', 'setup-yasb.ps1') {
-    Invoke-Step $script
+    Invoke-Step "powershell\setup\$script"
 }
 
-Invoke-Step 'setup-defaults.ps1'
+Invoke-Step 'powershell\setup\setup-defaults.ps1'
 
 Write-Host ''
 Write-Host 'Done. Start a new PowerShell to pick up the profile.'
