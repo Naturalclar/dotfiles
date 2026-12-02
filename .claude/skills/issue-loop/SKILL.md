@@ -59,8 +59,13 @@ so the order can be checked against it later.
 ## 2. One worktree per issue
 
 ```sh
+# From the main checkout; ${default} is the one start-issue step 0 derived.
+issue=<number>
+branch=<branch>
+wt="$(git rev-parse --show-toplevel)-${issue}"   # a sibling: <repo>-<issue>
+
 git fetch origin "+${default}:refs/remotes/origin/${default}"
-git worktree add -b "${branch}" "../${repo_name}-${issue}" "origin/${default}"
+git worktree add -b "${branch}" "${wt}" "origin/${default}"
 ```
 
 This replaces `start-issue` step 1: a new branch in a new directory has nothing
@@ -136,7 +141,8 @@ Merge with the method the repository's history shows (squash, merge commit or
 rebase — look at `git log` on the default branch). Then:
 
 ```sh
-git worktree remove "../${repo_name}-${issue}"
+# From the main checkout again -- a worktree cannot be removed from inside it.
+git worktree remove "${wt}"
 git branch -D "${branch}"
 git fetch origin "+${default}:refs/remotes/origin/${default}"
 ```
