@@ -41,6 +41,7 @@ or the skills settings on claude.ai.
 | `file-split-survey` | Find oversized source files with mixed responsibilities, propose a concrete one-PR split, and optionally file the proposal as a GitHub issue. Repo-agnostic. |
 | `issue-triage` | List the open issues and put them in the order they should be worked on, with a reason for each position. Scores each issue with Jev through `jev` when the key is set and the text may leave the machine; ranks by reading otherwise, and says which. The other half of `repo-survey`. Repo-agnostic. |
 | `start-issue` | Before implementing an existing issue, re-check it is still open, still accurate, and unclaimed. Derives owner/repo and the default branch rather than hardcoding them. Repo-agnostic. |
+| `issue-loop` | Carry a queue of issues to merged: implement each in its own worktree when it does not depend on another, open a PR, review and fix until clean, merge, file what turned up, and repeat until nothing implementable is left. Builds on `issue-triage`, `start-issue`, `pr-status` and `repo-survey`. Repo-agnostic. |
 | `verify-on-machine` | Write the checks a person must run where the agent cannot reach — Windows, GUI, hardware — each with its expected output. Repo-agnostic. |
 | `break-check` | Prove a test fails when the behaviour it covers is broken, before claiming the regression is covered. Repo-agnostic. |
 | `pr-status` | List the open pull requests and report what each is waiting on — CI, conflicts, review — with the next action. Repo-agnostic. |
