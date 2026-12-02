@@ -23,6 +23,10 @@ yasb.log
 # readable, which is what makes the next line work.
 /.claude/*
 !/.claude/skills/
+# Agents too: a skill here can name a subagent (review-code runs every lens and
+# every scorer as `blind-reviewer`), and a skill whose agent is missing does not
+# work.
+!/.claude/agents/
 # ...but not skills synced from the claude.ai account, which land inside it.
 /.claude/skills/synced/
 **/.claude/settings.local.json

@@ -231,6 +231,101 @@ assert_links_to() {
   }
 }
 
+# --- agents ------------------------------------------------------------------
+
+@test "make claude symlinks each agent into ~/.claude/agents" {
+  # A skill that names a subagent (review-code -> blind-reviewer) does nothing
+  # useful where that agent is not defined, so the agents travel with the skills.
+  run make -C "$REPO" claude HOME="$FAKE_HOME"
+  [ "$status" -eq 0 ]
+  shopt -s nullglob
+  local agent count=0
+  for agent in "$REPO"/.claude/agents/*.md; do
+    assert_links_to "$FAKE_HOME/.claude/agents/$(basename "$agent")" "$agent"
+    count=$((count + 1))
+  done
+  [ "$count" -gt 0 ] || {
+    echo "no agent files found under $REPO/.claude/agents" >&2
+    false
+  }
+}
+
+@test "make claude does not overwrite an agent it did not install" {
+  # ~/.claude/agents is shared, and unlike a stock ~/.bashrc a hand-written
+  # agent of the same name is not ours to replace.
+  mkdir -p "$FAKE_HOME/.claude/agents"
+  echo "mine" >"$FAKE_HOME/.claude/agents/blind-reviewer.md"
+  echo "other" >"$FAKE_HOME/.claude/agents/someone-elses.md"
+
+  run make -C "$REPO" claude HOME="$FAKE_HOME"
+  [ "$status" -eq 0 ]
+  [ ! -L "$FAKE_HOME/.claude/agents/blind-reviewer.md" ]
+  [ "$(cat "$FAKE_HOME/.claude/agents/blind-reviewer.md")" = "mine" ]
+  [ "$(cat "$FAKE_HOME/.claude/agents/someone-elses.md")" = "other" ]
+}
+
+@test "make unlink removes the agent links and nothing else in ~/.claude/agents" {
+  make -C "$REPO" claude HOME="$FAKE_HOME"
+  [ -L "$FAKE_HOME/.claude/agents/blind-reviewer.md" ]
+  echo "other" >"$FAKE_HOME/.claude/agents/someone-elses.md"
+
+  run make -C "$REPO" unlink HOME="$FAKE_HOME"
+  [ "$status" -eq 0 ]
+  [ ! -e "$FAKE_HOME/.claude/agents/blind-reviewer.md" ]
+  [ "$(cat "$FAKE_HOME/.claude/agents/someone-elses.md")" = "other" ]
+}
+
+@test "every agent has a name matching its file, and a description" {
+  # Claude Code finds a subagent by the frontmatter name, so a file whose name
+  # says one thing and whose frontmatter says another is an agent nobody can
+  # call by the name they see.
+  shopt -s nullglob
+  local found=0 problems=() agent name
+  for agent in "$REPO"/.claude/agents/*.md; do
+    found=$((found + 1))
+    name="$(basename "$agent" .md)"
+    [ "$(head -1 "$agent")" = "---" ] ||
+      problems+=("$name: does not open with ---")
+    grep -q '^description: ' "$agent" ||
+      problems+=("$name: no description in the frontmatter")
+    grep -q "^name: $name\$" "$agent" ||
+      problems+=("$name: frontmatter name does not match the file name")
+  done
+
+  if [ "${#problems[@]}" -gt 0 ]; then
+    printf 'agent frontmatter problems:\n' >&2
+    printf '  %s\n' "${problems[@]}" >&2
+    false
+  fi
+  [ "$found" -gt 0 ] || {
+    echo "no agent files found under $REPO/.claude/agents" >&2
+    false
+  }
+}
+
+@test "every subagent a skill names by subagent role is defined in .claude/agents" {
+  # The failure this guards: a skill is copied in, its agent is not, and the
+  # skill loads fine and then has nobody to hand the work to.
+  #
+  # Reach: this reads only the phrasing "`name` サブエージェント", which is how
+  # review-code names its agent. A skill that names one another way is not seen,
+  # so the count below is asserted rather than assumed.
+  local missing="" ref seen=0
+  while IFS= read -r ref; do
+    seen=$((seen + 1))
+    [ -f "$REPO/.claude/agents/$ref.md" ] || missing+=" $ref"
+  done < <(grep -rhoE '`[a-z0-9-]+` サブエージェント' "$REPO"/.claude/skills/*/SKILL.md |
+    sed -E 's/^`([a-z0-9-]+)`.*/\1/' | sort -u)
+  [ -z "$missing" ] || {
+    echo "skills name subagents with no definition in .claude/agents:$missing" >&2
+    false
+  }
+  [ "$seen" -gt 0 ] || {
+    echo "found no subagent reference in any SKILL.md; the pattern no longer matches" >&2
+    false
+  }
+}
+
 # --- make unlink -------------------------------------------------------------
 
 @test "make unlink removes the symlinks it created" {
