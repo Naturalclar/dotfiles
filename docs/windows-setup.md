@@ -7,18 +7,18 @@ What `install.ps1` runs, and the pieces around it. Setup itself is in the [READM
 | Script | Does |
 | --- | --- |
 | `bootstrap.ps1` | Writes a `$PROFILE` that sources `windows/*.ps1` from the clone |
-| `setup-nvim.ps1` | Links `.config/nvim` → `%LOCALAPPDATA%\nvim` |
-| `setup-wezterm.ps1` | Links `.wezterm.lua` → `%USERPROFILE%` |
-| `setup-komorebi.ps1` | Links `.config/komorebi/*.json` → `%USERPROFILE%\.config` |
-| `setup-whkdrc.ps1` | Links `.config/whkdrc` → `%USERPROFILE%\.config` |
-| `setup-yasb.ps1` | Links `.yasb` → `%USERPROFILE%` |
-| `setup-defaults.ps1` | Key repeat and the persistent `PROMPT` variable |
+| `powershell/setup/setup-nvim.ps1` | Links `.config/nvim` → `%LOCALAPPDATA%\nvim` |
+| `powershell/setup/setup-wezterm.ps1` | Links `.wezterm.lua` → `%USERPROFILE%` |
+| `powershell/setup/setup-komorebi.ps1` | Links `.config/komorebi/*.json` → `%USERPROFILE%\.config` |
+| `powershell/setup/setup-whkdrc.ps1` | Links `.config/whkdrc` → `%USERPROFILE%\.config` |
+| `powershell/setup/setup-yasb.ps1` | Links `.yasb` → `%USERPROFILE%` |
+| `powershell/setup/setup-defaults.ps1` | Key repeat and the persistent `PROMPT` variable |
 
 Each runs standalone too. Linking follows the same rule as `make` on Unix: a
 link we made before is replaced, and anything else already at the destination is
 left alone with a warning.
 
-`setup-ahk.ps1` links `ahk/*.ahk` into the Startup folder so they run at login —
+`powershell/setup/setup-ahk.ps1` links `ahk/*.ahk` into the Startup folder so they run at login —
 remapping Windows to Ctrl, switching input language, and a few shortcuts.
 `install.ps1` does **not** call it, since whether those should start
 automatically is a choice rather than part of setting the machine up.

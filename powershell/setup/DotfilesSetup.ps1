@@ -1,9 +1,14 @@
-# Shared helper for the setup-*.ps1 scripts.
+# Shared helper for the setup-*.ps1 scripts next to it.
 #
 # Deliberately not under windows/, since bootstrap.ps1 wires everything there
 # into $PROFILE and this has no business running on every shell start.
 
 Set-StrictMode -Version Latest
+
+# The repository root, two levels up from powershell/setup/. The scripts build
+# their link targets from this rather than from "$PSScriptRoot\..\..": a symlink
+# stores its target as given, and one written with `..` in it stays that way.
+$DotfilesRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 
 function Test-IsSymbolicLink {
     param([Parameter(Mandatory)][string]$Path)
