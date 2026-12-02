@@ -182,6 +182,24 @@ assert_links_to() {
   [ "$(cat "$FAKE_HOME/.claude/skills/tailscale-serve/SKILL.md")" = "mine" ]
 }
 
+@test "make claude reports skills once when ~/.claude links into a checkout" {
+  # A ~/.claude left over from `make dotfiles` before .claude joined IGNORE
+  # points into a checkout, so ~/.claude/skills already is the skills
+  # directory. Linking would only print a skip per skill. A throwaway worktree
+  # stands in for that checkout -- the case where it is a different worktree
+  # of the same repository -- and keeps settings.json out of $REPO.
+  local wt="$FAKE_HOME/checkout"
+  git -C "$REPO" worktree add --detach "$wt" HEAD >/dev/null 2>&1
+  ln -s "$wt/.claude" "$FAKE_HOME/.claude"
+
+  run make -C "$REPO" claude HOME="$FAKE_HOME"
+  git -C "$REPO" worktree remove --force "$wt"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"skills already in place"* ]]
+  [[ "$output" != *"skip "* ]]
+}
+
 @test "make claude is idempotent" {
   make -C "$REPO" claude HOME="$FAKE_HOME"
   run make -C "$REPO" claude HOME="$FAKE_HOME"

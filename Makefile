@@ -59,7 +59,17 @@ claude: # Create symlinks of Claude Code settings.json and skills in ~/.claude
 	@echo '------------------------'
 	@mkdir -p $(HOME)/.claude/skills
 	@ln -sfnv $(abspath configs/claude/settings.json) $(HOME)/.claude/settings.json
-	@$(foreach val, $(CLAUDE_SKILL_PATH), $(call link,$(abspath $(val)),$(HOME)/.claude/skills/$(notdir $(val))))
+	@# A ~/.claude that links into a checkout of this repository (made by
+	@# `make dotfiles` before .claude joined IGNORE) already serves these skills.
+	@# Every link would land on its own source and be skipped, so say that once.
+	@# Compared by git common dir so a link into another worktree counts too.
+	@here=$$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null); \
+	there=$$(cd "$(HOME)/.claude/skills" && git rev-parse --path-format=absolute --git-common-dir 2>/dev/null); \
+	if [ -n "$$here" ] && [ "$$here" = "$$there" ]; then \
+		echo "skills already in place: $(HOME)/.claude/skills is .claude/skills of $$(cd "$(HOME)/.claude/skills" && git rev-parse --show-toplevel)"; \
+	else \
+		:; $(foreach val, $(CLAUDE_SKILL_PATH), $(call link,$(abspath $(val)),$(HOME)/.claude/skills/$(notdir $(val)))) \
+	fi
 	@echo '------------------------'
 
 unlink: # Remove dotfile symlinks from home directory
