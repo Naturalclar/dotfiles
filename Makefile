@@ -14,6 +14,9 @@ CONFIG_PATH := $(wildcard .config/??*)
 # That is also why .claude is in IGNORE: it is this repository's own
 # configuration, not a dotfile to drop into $HOME.
 CLAUDE_SKILL_PATH := $(wildcard .claude/skills/??*)
+# Subagent definitions, one file each. Linked one at a time for the same reason
+# as the skills: ~/.claude/agents is shared with agents that came from elsewhere.
+CLAUDE_AGENT_PATH := $(wildcard .claude/agents/*.md)
 .DEFAULT_GOAL	:= dotfiles
 
 .PHONY: list dotfiles config claude unlink brew bootstrap vscodeExtensions help
@@ -25,6 +28,14 @@ CLAUDE_SKILL_PATH := $(wildcard .claude/skills/??*)
 # file is still replaced -- overwriting a stock ~/.bashrc is the whole point.
 define link
 if [ -d "$(2)" ] && [ ! -L "$(2)" ]; then echo "skip $(2): already a directory, remove or rename it to link"; else ln -sfnv "$(1)" "$(2)"; fi;
+endef
+
+# linkfile <source> <destination>
+# For a file in a directory shared with other owners (~/.claude/agents). `link`
+# replaces a plain file, which is right for a stock ~/.bashrc and wrong here: an
+# agent of the same name that someone wrote by hand is not ours to overwrite.
+define linkfile
+if [ -e "$(2)" ] && [ ! -L "$(2)" ]; then echo "skip $(2): already exists and is not a link, remove or rename it to link"; else ln -sfnv "$(1)" "$(2)"; fi;
 endef
 
 # rmlink <destination>
@@ -54,12 +65,13 @@ config: # Create symlinks of .config at home directory
 	@$(foreach val, $(CONFIG_PATH), $(call link,$(abspath $(val)),$(HOME)/$(val)))
 	@echo '------------------------'
 
-claude: # Create symlinks of Claude Code settings.json and skills in ~/.claude
-	@echo 'claude - Setting symlinks of Claude Code settings.json and skills in ~/.claude'
+claude: # Create symlinks of Claude Code settings.json, skills and agents in ~/.claude
+	@echo 'claude - Setting symlinks of Claude Code settings.json, skills and agents in ~/.claude'
 	@echo '------------------------'
-	@mkdir -p $(HOME)/.claude/skills
+	@mkdir -p $(HOME)/.claude/skills $(HOME)/.claude/agents
 	@ln -sfnv $(abspath configs/claude/settings.json) $(HOME)/.claude/settings.json
 	@$(foreach val, $(CLAUDE_SKILL_PATH), $(call link,$(abspath $(val)),$(HOME)/.claude/skills/$(notdir $(val))))
+	@$(foreach val, $(CLAUDE_AGENT_PATH), $(call linkfile,$(abspath $(val)),$(HOME)/.claude/agents/$(notdir $(val))))
 	@echo '------------------------'
 
 unlink: # Remove dotfile symlinks from home directory
@@ -68,6 +80,7 @@ unlink: # Remove dotfile symlinks from home directory
 	@$(foreach val, $(TARGET) $(CONFIG_PATH), $(call rmlink,$(HOME)/$(val)))
 	@$(call rmlink,$(HOME)/.claude/settings.json)
 	@$(foreach val, $(CLAUDE_SKILL_PATH), $(call rmlink,$(HOME)/.claude/skills/$(notdir $(val))))
+	@$(foreach val, $(CLAUDE_AGENT_PATH), $(call rmlink,$(HOME)/.claude/agents/$(notdir $(val))))
 	@echo '------------------------'
 
 bootstrap: # Full new-machine setup (Homebrew, packages, symlinks, asdf runtimes)

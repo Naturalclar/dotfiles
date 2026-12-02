@@ -24,14 +24,14 @@ One-command setup for a new machine:
 git clone https://github.com/Naturalclar/dotfiles.git && cd dotfiles && ./install.sh
 ```
 
-`install.sh` (also available as `make bootstrap`) is idempotent and safe to re-run. It installs Homebrew and the Brewfile packages (macOS), initializes the zsh-plugin submodules, symlinks all dotfiles, `.config` entries and the Claude Code settings and skills, installs asdf plus the runtimes in `.tool-versions`, and applies the macOS key-repeat settings.
+`install.sh` (also available as `make bootstrap`) is idempotent and safe to re-run. It installs Homebrew and the Brewfile packages (macOS), initializes the zsh-plugin submodules, symlinks all dotfiles, `.config` entries and the Claude Code settings, skills and agents, installs asdf plus the runtimes in `.tool-versions`, and applies the macOS key-repeat settings.
 
 For just the symlinks:
 
 ```
 make            # symlink dotfiles into $HOME
 make config     # symlink .config entries
-make claude     # symlink Claude Code settings and skills into ~/.claude
+make claude     # symlink Claude Code settings, skills and agents into ~/.claude
 ```
 
 ## Windows
@@ -78,6 +78,7 @@ A template listing the expected variables is committed at `.config/secrets/crede
 | `.config/` | Everything that belongs under `~/.config` — nvim, fish, kitty, komorebi, … |
 | `.scripts/` | Small CLI tools added to `PATH` |
 | `.claude/skills/` | Claude Code skills, linked into `~/.claude/skills` by `make claude` |
+| `.claude/agents/` | Subagent definitions those skills call, linked into `~/.claude/agents` by `make claude` |
 | `windows/`, `powershell/`, `ahk/` | The Windows side: profile parts, symlink helpers, AutoHotKey |
 | `test/` | bats-core suites, all of them run in CI |
 | `docs/` | The longer explanations linked below |
