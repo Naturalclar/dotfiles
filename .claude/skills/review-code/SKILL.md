@@ -16,7 +16,7 @@ user-invocable: true
 
 呼び出し元から受け取るのは次のものだけ。
 
-- **対象** — ファイルの一覧、または差分の取り方（`git diff <fixed-point>...HEAD` など）。渡されなければ `git diff @{upstream}...HEAD` と `git diff HEAD` の両方を既定にする。コミット済みと作業ツリーの両方を拾うため。upstream が無ければ `git diff <既定ブランチ>...HEAD` に落とす（既定ブランチは `git symbolic-ref --short refs/remotes/origin/HEAD` で引く。`main` と決め打ちしない）。どれも空なら、何をレビューするのかを聞く
+- **対象** — ファイルの一覧、または差分の取り方（`git diff <fixed-point>...HEAD` など）。渡されなければ `git diff @{upstream}...HEAD` と `git diff HEAD` の両方を既定にする。コミット済みと作業ツリーの両方を拾うため。upstream が無ければ `git diff <既定ブランチ>...HEAD` に落とす（既定ブランチは `git symbolic-ref --short refs/remotes/origin/HEAD` で引き、未設定なら `git ls-remote --symref origin HEAD` で引く。`main` と決め打ちしない）。どれも空なら、何をレビューするのかを聞く
 - **除外** — レビュー対象外のパス（`docs/` など）。**テストファイルも既定で対象に入れる。** 書いた本人が同じ思い込みでアサートしていれば、テストは通ったまま間違っている。アサートの向き、setup / teardown の非対称、消えたケースは、このスキルが狙う欠陥そのもの
 - **仕様**（あれば） — issue / PRD の本文。取得済みのテキストで受け取る
 - **追加観点**（あれば） — 今回とくに見てほしい点
